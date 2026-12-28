@@ -85,7 +85,7 @@ const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 function next(){
   locked=false;$("msg").textContent="";$("hint").textContent="";
   let cur;do{cur=N[Math.random()*N.length|0]}while(cur===last&&N.length>2);last=cur;
-  const rev=stars>=5&&N!==L[1].n&&N!==L[2].n, from=rev?0:1, to=rev?1:0;
+  const rev=false, from=rev?0:1, to=rev?1:0;
   $("title").textContent=rev?"Найди римский знак":"Какое это число?";
   $("q").textContent=cur[from];
   $("opts").innerHTML="";
@@ -118,12 +118,19 @@ $("stop").onclick=()=>{
   b.onclick=()=>start(L.findIndex(l=>l.n===N));
   $("opts").innerHTML="";$("opts").append(b);b.style.gridColumn="1/-1";
 };
+function tip(r){
+  const T={I:"Одна палочка.\nПокажи столько пальцев.",II:"Посчитай палочки\nодну за другой.",III:"Посчитай все палочки,\nне пропусти ни одну.",V:"V как ладонь:\nпосчитай пальцы.",X:"X как две руки:\nпосчитай все пальцы.",L:"L это пять десятков.\nСчитай: 10, 20…",C:"C это десять десятков.\nСчитай: 10, 20…"};
+  if(T[r])return T[r];
+  if(r==="IV"||r==="IX")return "Палочка слева: забрали.\nЕсть "+r[1]+". Убери одну.";
+  if(r[0]==="V")return "Палочка справа: дали.\nЕсть V. Добавь "+r.slice(1)+".";
+  return "Сначала десятка: X = 10.\nОсталось: "+r.slice(1)+".\n"+tip(r.slice(1))+"\nСложи с десяткой.";
+}
 function start(i){
   $("rules").hidden=true;$("game").hidden=false;
   clearTimeout(timer);N=L[i].n;stars=0;last=null;show();
   [...$("lv").children].forEach((b,j)=>{b.style.background=j===i+1?"var(--accent)":"";b.style.color=j===i+1?"var(--card)":""});
-  $("help").hidden=!L[i].rule;
-  $("help").onclick=()=>{$("hint").textContent=L[i].rule.replace(": ",":\n")};
+  $("help").hidden=false;
+  $("help").onclick=()=>{if(!locked)$("hint").textContent=tip($("q").textContent)};
   next();
 }
 L.push({name:"Всё до 20",rule:"Сначала найди десятку: закрой первую X пальцем.\nX | IX → 10 + 9 = 19",n:[...new Map(L.flatMap(l=>l.n).concat([[15,"XV"],[16,"XVI"],[17,"XVII"],[18,"XVIII"],[20,"XX"]]))]});
